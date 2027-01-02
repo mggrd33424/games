@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — 데이터 스키마와 구조
 
-> **상태:** M1 데이터 스키마 v1 확정. 상태 머신·클래스 설계는 M1 수치가 채워진 뒤 추가합니다 (`WORKFLOW.md` 4번 순서).
+> **상태:** M1 데이터 스키마 v1과 코드 설계 확정. 밸런스 수치는 조정 중이며 설계에는 영향이 없습니다.
 > **기준:** 공식은 `GDD.md` 8장을 따릅니다. 이 문서의 숫자는 모두 **형식 설명용 샘플**이며 확정 밸런스가 아닙니다.
 
 ## 1. 공통 규칙
@@ -91,8 +91,8 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 | `CritChance` | Quick | 치명타 확률 |
 | `CritDamage` | Quick | 치명타 배율 (`2.0` = 2배) |
 | `HpRegenRate` | Quick | 초당 회복하는 최대 체력 비율 |
-| `DoubleShotChance` | Quick | 더블샷 확률 |
-| `TripleShotChance` | Quick | 트리플샷 확률 |
+| `DoubleShotChance` | Quick | 더블샷(+1발) 확률 |
+| `TripleShotChance` | Quick | 트리플샷(+2발) 확률. 더블샷과 독립 판정 |
 | `TalismanCraftLevel` | Talisman | 부적 제작레벨 (1 이상 정수) |
 | `BoardSlotCount` | Talisman | 보드 칸 수 (정수) |
 | `ChargeStackCap` | Talisman | 충전 스택 상한 (정수) |
@@ -375,6 +375,7 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 | MAX 레벨 수 | C 100, r 1.1, L 0 / 엽전 350, 330.9 | 3, 2 |
 | 최종 데미지 | 기본 1020, 부적 1.1^5, 치명타 2 | 3285.4404 |
 | 최종 데미지 | 위와 같고 `AttackAmp` 0.5 | 4928.1606 |
+| 발사 수 | 더블샷 0.3, 트리플샷 0.15 | 1발 59.5%, 2발 25.5%, 3발 10.5%, 4발 4.5%, 평균 1.6발 |
 | 몬스터 체력 | 4.4 샘플, S = 5, 중간보스 | 1464.1 |
 | 몬스터 체력 | 4.4 샘플, S = 11, 엘리트 | 1167.184107045 |
 | 몬스터 체력 | 4.4 샘플, S = 501, 잡몹 | 1.4700713544e+34 |
@@ -383,3 +384,149 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 | 라운드 변환 | S = 3501 | 월드 2 쉬움 1단계 `1-1`, 난이도 순번 6 |
 | 표기 (버림) | 999, 1000, 12598, 1e78, 1e81 | `999`, `1.00A`, `12.59A`, `1.00Z`, `1.00AA` |
 | 표기 (올림) | 12500.2, 999999 | `12.51A`, `1.00B` |
+
+## 9. 코드 구조
+
+### 9.1 폴더와 어셈블리
+
+| 폴더 (`Assets/_Project/` 하위) | 어셈블리 | 내용 | 참조 |
+|---|---|---|---|
+| `Scripts/Core/` | `Game.Core` | 공식, `BigNumber`, 보드·전투·성장 규칙. 순수 C#, UnityEngine 참조 금지 (`noEngineReferences`) | 없음 |
+| `Scripts/Data/` | `Game.Data` | JSON 로드와 검증, 세이브 입출력 | Core |
+| `Scripts/Gameplay/` | `Game.Gameplay` | 진입점, 화면 속 몬스터·투사체, 풀 | Core, Data |
+| `Scripts/UI/` | `Game.UI` | uGUI 표시와 입력 전달 | Core, Gameplay |
+| `Tests/EditMode/` | `Game.Tests.EditMode` | 단위 테스트 | Core, Data |
+| `Data/` | - | 밸런스 JSON | - |
+
+규칙을 `Game.Core`에 모으는 이유는 Unity를 실행하지 않고도 계산과 진행을 테스트하기 위해서입니다.
+
+### 9.2 클래스 책임
+
+**Core**
+
+| 클래스 | 책임 |
+|---|---|
+| `BigNumber` | 큰 수 연산과 비교 (`readonly struct`) |
+| `CurveEvaluator` | 3.2 `Curve` 계산 |
+| `UpgradeCostCalculator` | 5장 비용과 MAX 레벨 수 |
+| `RoundAddress` | 누적 라운드 번호 ↔ 월드·난이도·단계·스테이지·라운드 변환 |
+| `StageScalingTable` | 3.3 `StageScaling` 계산. 난이도 구간 누적합을 생성자에서 만듦 |
+| `ModifierSet` | % 증폭 합산. 같은 ID는 더하고 다른 ID는 곱함 |
+| `DamageCalculator` | 최종 데미지. **데미지 공식이 있는 유일한 곳** |
+| `ShotRoller` | 발사 수 판정 |
+| `NumberFormatter` | 4.6 숫자 표기 |
+| `Wallet` | 엽전 보유·획득·차감 |
+| `StatService` | 능력치 레벨, 강화 구매, 현재 값 조회 |
+| `TalismanBoard` | 보드 칸, 제작, 합성, 낮은 부적 올리기, 최고 레벨 |
+| `ChargeTimer` | 충전 스택과 진행 시간 |
+| `BattleSimulation` | 라운드 1개의 몬스터, 사서 체력, 공격, 승패 |
+| `GameFlow` | 9.4 상태 머신. 라운드 진행과 반복 |
+| `EventBus` | 7장 이벤트 전달 |
+| `IRandom` | 난수 인터페이스. 테스트에서는 정해진 값을 넣음 |
+
+**Data**
+
+| 클래스 | 책임 |
+|---|---|
+| `GameDataLoader` | JSON 7개를 읽어 불변 데이터 객체로 변환 |
+| `GameDataValidator` | 필수 키, 확률 상한, `costGrowthRate > 1`, 충전 시간 > 0, 맵 10개 등을 검사. 오류는 파일과 키 이름을 포함 |
+| `SaveRepository` | 세이브 읽기·쓰기·버전 변환 |
+
+**Gameplay**
+
+| 클래스 | 책임 |
+|---|---|
+| `GameBootstrap` | 유일한 진입점. 객체를 만들어 연결하고 매 프레임 `GameFlow.Tick(deltaTime)` 호출 |
+| `BattlePresenter` | `BattleSimulation`의 몬스터 위치를 화면 오브젝트에 반영 |
+| `EnemyView`, `ProjectileView`, `DamageTextView` | 표시만 담당. 모두 풀 사용 |
+| `BattlePools` | `UnityEngine.Pool.ObjectPool<T>` 보관 |
+| `MapBackground` | 맵 ID에 맞는 배경으로 교체 |
+
+**UI**
+
+| 클래스 | 책임 |
+|---|---|
+| `BattleHudView` | 현재 라운드, 사서 체력, 엽전, 재도전 버튼 |
+| `BoardView`, `TalismanView` | 보드 표시, 드래그 입력 전달 |
+| `CraftButtonView` | 충전 스택과 진행도, 제작 입력 전달 |
+| `StatPanelView`, `StatRowView` | 능력치 목록, 강화 배수, 꾹 누르기 |
+| `TabBarView` | 하단 화면 전환. M1에 없는 탭은 잠금 표시 |
+
+### 9.3 의존성 규칙
+
+- `GameBootstrap`이 생성자로 필요한 객체를 넘깁니다. 싱글톤과 가변 `static`은 쓰지 않습니다. 도메인 리로드를 꺼도 상태가 남지 않습니다.
+- `EventBus`도 `static`이 아닌 일반 객체이며 `GameBootstrap`이 하나를 만들어 전달합니다.
+- 상태 변화는 이벤트로 알리고, UI의 요청은 해당 서비스의 메서드를 호출합니다. UI는 결과를 계산하지 않습니다.
+- `Update()`는 `GameBootstrap`과 `BattlePresenter`에만 둡니다. 충전 진행도와 꾹 누르기처럼 매 프레임 갱신이 필요한 UI는 예외입니다.
+- 이벤트는 구독한 쪽이 `OnDisable` 또는 `Dispose`에서 해제합니다.
+
+### 9.4 상태 머신 (`GameFlow`)
+
+| 상태 | 들어올 때 | 다음 상태 |
+|---|---|---|
+| `RoundStarting` | 사서 체력 전부 회복, 몬스터 목록 생성, `RoundStarted` 발행 | 전환 연출이 끝나면 `Fighting` |
+| `Fighting` | 매 프레임 `BattleSimulation.Tick` | 마지막 적 처치 → `RoundCleared`, 체력 0 → `Defeated` |
+| `RoundCleared` | 남은 잡몹 제거(엽전 없음), 진행도 갱신, `RoundCleared` 발행 | `RoundStarting` |
+| `Defeated` | 남은 몬스터 제거, `PlayerDefeated` 발행 | `RoundStarting` |
+
+진행도 갱신 규칙 (`C` = `challengeRoundIndex`):
+
+| 상황 | 처리 |
+|---|---|
+| 도전 라운드 클리어 | `C`를 1 올리고 계속 도전 |
+| 도전 라운드 패배 | `isFarming = true`, `max(1, C - 1)` 라운드 시작 |
+| 반복 라운드 클리어 | 같은 반복 라운드를 다시 시작 |
+| 반복 라운드 패배 `[임시]` | 같은 반복 라운드를 다시 시작 |
+| 재도전 버튼 | 진행 중인 라운드를 즉시 끝내고 `isFarming = false`, `C` 라운드 시작 |
+
+- 같은 프레임에 마지막 적 처치와 사서 체력 0이 겹치면 클리어로 처리합니다.
+
+### 9.5 전투 규칙 (`BattleSimulation`)
+
+- 사서는 거리 0, 몬스터는 `enemySpawnDistance`에서 등장해 `moveSpeed`로 다가옵니다. 위치는 1차원 거리로만 계산합니다.
+- 잡몹은 라운드 시작 시점부터 `spawnIntervalSeconds` 간격으로, 마지막 적은 `finalEnemySpawnDelaySeconds`에 등장합니다.
+- 몬스터는 거리 0에 닿으면 즉시 한 번 공격하고, 이후 `attackIntervalSeconds`마다 공격합니다.
+- 사서는 `baseAttackIntervalSeconds ÷ AttackSpeed`마다 **가장 가까운 적**을 공격합니다 `[임시]`. 거리가 같으면 먼저 등장한 적이 우선입니다.
+- 한 번의 공격에서 나온 투사체는 모두 같은 적을 향하고, 빗나가지 않습니다 `[임시]`. 도착 전에 대상이 죽으면 그 투사체는 사라집니다.
+- 피해는 투사체가 도착했을 때 적용하고, 데미지 값은 발사할 때 정합니다.
+- 초당 회복은 `최대 체력 × HpRegenRate × deltaTime`이며 최대 체력을 넘지 않습니다.
+- 최대 체력을 강화하면 늘어난 만큼 현재 체력도 늘립니다 `[임시]`.
+- 공격 속도가 빨라도 한 프레임에 밀린 공격을 모두 처리합니다. 프레임률에 따라 결과가 달라지지 않도록 `Tick`은 0.05초 이하로 나누어 계산합니다.
+
+### 9.6 부적 보드 규칙 (`TalismanBoard`)
+
+- 제작: 스택 1개와 빈칸이 필요합니다. 번호가 가장 작은 빈칸에 현재 제작레벨의 부적을 놓습니다.
+- 드래그한 칸에 같은 레벨 부적이 있으면 합성, 빈칸이면 이동, 다른 레벨이면 서로 자리를 바꿉니다 `[임시]`.
+- 합성 결과는 놓은 칸에 생기고, 원래 칸은 비웁니다.
+- 제작하거나 합성하거나 낮은 부적을 올릴 때마다 최고 레벨을 확인하고, 갱신되면 이벤트를 발행합니다.
+- 보드가 가득 차고 합성할 짝이 없는 상태는 칸 수 강화나 제작레벨 강화로 풀립니다.
+
+### 9.7 세이브
+
+- 저장 시점: 30초마다, 앱이 백그라운드로 갈 때, 종료할 때
+- 임시 파일에 먼저 쓴 뒤 교체하고, 직전 파일을 백업으로 1개 보관합니다.
+- 본 파일을 읽지 못하면 백업을, 백업도 실패하면 새 게임을 시작하고 로그를 남깁니다. 읽지 못한 파일은 지우지 않습니다.
+- M1에서는 앱을 끈 동안 전투와 충전을 진행하지 않습니다. 오프라인 보상 공식이 확정되면 추가합니다.
+
+### 9.8 씬 구성
+
+씬은 `Assets/_Project/Scenes/Main.unity` 하나입니다.
+
+```
+Main
+├─ GameBootstrap
+├─ Main Camera
+├─ Battle            (상단 약 1/3)
+│  ├─ MapBackground
+│  ├─ Librarian
+│  └─ PoolRoot
+├─ Canvas            (1080x1920 기준, Safe Area 적용)
+│  ├─ BattleHud
+│  ├─ BottomArea
+│  │  ├─ BoardPanel  (BoardView, CraftButtonView)
+│  │  └─ StatPanel
+│  └─ TabBar
+└─ EventSystem
+```
+
+M1은 단색 도형과 임시 그림으로 만듭니다. 정식 그림은 M1 검수 후 교체합니다.
