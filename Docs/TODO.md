@@ -28,7 +28,7 @@
   - 완료 기준: 정상 데이터 로드, 잘못된 키·확률 초과·맵 개수 오류를 각각 감지
 - [ ] T6. `ModifierSet`, `DamageCalculator`, `ShotRoller`와 테스트
   - 완료 기준: 8장의 최종 데미지·발사 수 기준값 통과
-- [ ] T7. `Wallet`, `StatService`, `ChargeTimer`, `TalismanBoard`와 테스트 (9.6)
+- [ ] T7. **(대기)** 보드 칸과 부적 강화 재화의 스키마 변경이 끝난 뒤 시작. `Wallet`, `StatService`, `ChargeTimer`, `TalismanBoard`와 테스트 (9.6)
   - 완료 기준: x1~x1000·MAX 구매, 합성·이동·교환, 낮은 부적 올리기, 스택 상한 테스트 통과
 - [ ] T8. `BattleSimulation`, `GameFlow`와 테스트 (9.4, 9.5)
   - 완료 기준: 클리어, 패배 후 직전 라운드 반복, 재도전, `9-1` 패배 → `8-10`, 첫 라운드 패배 테스트 통과
