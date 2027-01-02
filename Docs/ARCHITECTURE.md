@@ -93,11 +93,11 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 | `HpRegenRate` | Quick | 초당 회복하는 최대 체력 비율 |
 | `DoubleShotChance` | Quick | 더블샷(+1발) 확률 |
 | `TripleShotChance` | Quick | 트리플샷(+2발) 확률. 더블샷과 독립 판정 |
-| `TalismanCraftLevel` | Talisman | 부적 제작레벨 (1 이상 정수) |
-| `BoardSlotCount` | Talisman | 보드 칸 수 (정수) |
 | `ChargeStackCap` | Talisman | 충전 스택 상한 (정수) |
 | `ChargeTimeSeconds` | Talisman | 스택 1개 충전 시간. `increment`는 음수이며 최대 레벨에서도 0보다 커야 함 |
 
+- 부적 제작레벨과 보드 칸 수는 엽전으로 올리지 않으므로 이 파일에 넣지 않습니다. 보드는 4.2를 따르고, 제작레벨의 데이터 형식은 특별 서고 방식이 정해지면 추가합니다.
+- `ChargeStackCap`, `ChargeTimeSeconds`는 올리는 방법이 `[미정]`이라 비용 키가 바뀔 수 있습니다.
 - `Core`는 `LinearMilestone`, 나머지는 `Linear`를 기준으로 합니다.
 - 확률은 최대 레벨에서도 1을 넘지 않아야 합니다.
 - 고급 능력치 탭 해금 조건은 `Core`와 `Quick` 전 항목 최대 레벨입니다.
@@ -130,12 +130,20 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 |---|---|---|
 | `powerCurve` | Curve | 부적 배율. `1레벨 = 1.0`을 권장 |
 | `visualCycleLength` | int | 외형 순환 길이 N |
+| `boardColumns` | int | 보드 가로 칸 수. `7` |
+| `boardRows` | int | 보드 세로 칸 수. `6` |
+| `initialSlotCount` | int | 처음 열려 있는 칸 수. `7` |
+
+- 나머지 칸은 월광석으로 하나씩 엽니다. 칸별 가격 키는 가격이 정해지면 추가합니다.
 
 ```json
 {
   "schemaVersion": 1,
   "powerCurve": { "type": "Exponential", "baseValue": 1.0, "growthRate": 1.1 },
-  "visualCycleLength": 24
+  "visualCycleLength": 24,
+  "boardColumns": 7,
+  "boardRows": 6,
+  "initialSlotCount": 7
 }
 ```
 
@@ -194,7 +202,7 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
     },
     {
       "id": "Hell",
-      "tierCount": 5
+      "tierCount": 10
     },
     {
       "id": "Ascetic",
@@ -332,6 +340,8 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 | `challengeRoundIndex` | int | 도전 중인 누적 라운드 번호 `S` |
 | `isFarming` | bool | 패배 후 직전 라운드를 반복 중인지 여부 |
 | `gold` | BigNumber | 보유 엽전 |
+| `unlockedSlotCount` | int | 열린 보드 칸 수 |
+| `craftLevel` | int | 부적 제작레벨 (1부터) |
 | `statLevels` | array | `id`(string), `level`(int) |
 | `board` | array | `slot`(int, 0부터), `level`(int). 빈칸은 저장하지 않음 |
 | `highestTalismanLevel` | int | 지금까지 달성한 최고 부적 레벨 |
@@ -380,8 +390,8 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 | 몬스터 체력 | 4.4 샘플, S = 11, 엘리트 | 1167.184107045 |
 | 몬스터 체력 | 4.4 샘플, S = 501, 잡몹 | 1.4700713544e+34 |
 | 라운드 변환 | S = 1, 10, 11, 101 | 쉬움 1단계 `1-1`, `1-10`, `2-1`, 쉬움 2단계 `1-1` |
-| 라운드 변환 | S = 501, 2501, 3500 | 보통 1단계 `1-1`, 고행 1단계 `1-1`, 고행 10단계 `10-10` |
-| 라운드 변환 | S = 3501 | 월드 2 쉬움 1단계 `1-1`, 난이도 순번 6 |
+| 라운드 변환 | S = 501, 2001, 3001, 4000 | 보통 1단계 `1-1`, 지옥 1단계 `1-1`, 고행 1단계 `1-1`, 고행 10단계 `10-10` |
+| 라운드 변환 | S = 4001 | 월드 2 쉬움 1단계 `1-1`, 난이도 순번 6 |
 | 표기 (버림) | 999, 1000, 12598, 1e78, 1e81 | `999`, `1.00A`, `12.59A`, `1.00Z`, `1.00AA` |
 | 표기 (올림) | 12500.2, 999999 | `12.51A`, `1.00B` |
 
@@ -499,7 +509,7 @@ P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
 - 드래그한 칸에 같은 레벨 부적이 있으면 합성, 빈칸이면 이동, 다른 레벨이면 서로 자리를 바꿉니다 `[임시]`.
 - 합성 결과는 놓은 칸에 생기고, 원래 칸은 비웁니다.
 - 제작하거나 합성하거나 낮은 부적을 올릴 때마다 최고 레벨을 확인하고, 갱신되면 이벤트를 발행합니다.
-- 보드가 가득 차고 합성할 짝이 없는 상태는 칸 수 강화나 제작레벨 강화로 풀립니다.
+- 보드가 가득 차고 합성할 짝이 없는 상태는 칸을 더 열거나 제작레벨이 오르면 풀립니다.
 
 ### 9.7 세이브
 
