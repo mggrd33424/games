@@ -52,11 +52,21 @@
 | 키 | 타입 | 설명 |
 |---|---|---|
 | `baseValue` | double | `S = 1`의 기본값 |
-| `roundGrowthRate` | double | 라운드마다 곱하는 값 |
-| `subChapterMultiplier` | double | 10라운드마다 곱하는 값 |
-| `stageMultiplier` | double | 100라운드마다 곱하는 값 |
+| `roundGrowthRates` | double[] | 난이도 순번별로 라운드마다 곱하는 값. 순번이 배열보다 크면 마지막 값을 사용 |
+| `stageMultiplier` | double | 스테이지(10라운드)마다 곱하는 값 |
+| `tierMultiplier` | double | 단계(100라운드)마다 곱하는 값 |
 | `difficultyMultiplier` | double | 난이도마다 곱하는 값 |
 | `typeMultipliers` | object | `normal`, `elite`, `midBoss`, `boss` (모두 double) |
+
+계산식 (`D` = 난이도 순번, 월드를 넘어 계속 증가):
+
+```
+value(S) = baseValue × P(S) × stageMultiplier^⌊(S-1)/10⌋ × tierMultiplier^⌊(S-1)/100⌋
+           × difficultyMultiplier^D(S) × typeMultiplier
+P(1) = 1,  P(S) = P(S-1) × roundGrowthRates[D(S)]
+```
+
+`P(S)`는 라운드마다 반복 계산하지 않습니다. 난이도 구간별 `라운드 수 × log10(증가율)`의 누적합을 로드할 때 한 번 만들어 두고 사용합니다.
 
 ## 4. 데이터 파일
 
@@ -154,48 +164,81 @@
 
 | 키 | 타입 | 설명 |
 |---|---|---|
-| `difficulties` | array | `id`(string), `stageCount`(int). 배열 순서가 난이도 순번(0부터) |
+| `difficulties` | array | `id`(string), `tierCount`(int, 단계 수). 모든 월드가 같은 목록을 사용 |
 | `hp` | StageScaling | 몬스터 체력 |
 | `attack` | StageScaling | 몬스터 공격력 |
 | `gold` | StageScaling | 엽전 획득량 |
 
 - `id`는 순서대로 `Easy`, `Normal`, `Hard`, `VeryHard`, `Hell`, `Ascetic`입니다.
-- 한 스테이지는 100라운드, 중간보스는 `X-5`, 보스는 `X-10`으로 고정합니다. 이 값은 게임 규칙이므로 밸런스 수치로 다루지 않습니다.
+- 한 스테이지는 10라운드, 한 단계는 10스테이지(100라운드), 중간보스는 `X-5`, 보스는 `X-10`으로 고정합니다. 이 값은 게임 규칙이므로 밸런스 수치로 다루지 않습니다.
 
 ```json
 {
   "schemaVersion": 1,
   "difficulties": [
-    { "id": "Easy", "stageCount": 5 },
-    { "id": "Normal", "stageCount": 5 },
-    { "id": "Hard", "stageCount": 5 },
-    { "id": "VeryHard", "stageCount": 5 },
-    { "id": "Hell", "stageCount": 5 },
-    { "id": "Ascetic", "stageCount": 10 }
+    {
+      "id": "Easy",
+      "tierCount": 5
+    },
+    {
+      "id": "Normal",
+      "tierCount": 5
+    },
+    {
+      "id": "Hard",
+      "tierCount": 5
+    },
+    {
+      "id": "VeryHard",
+      "tierCount": 5
+    },
+    {
+      "id": "Hell",
+      "tierCount": 5
+    },
+    {
+      "id": "Ascetic",
+      "tierCount": 10
+    }
   ],
   "hp": {
     "baseValue": 100,
-    "roundGrowthRate": 1.1,
-    "subChapterMultiplier": 1.5,
-    "stageMultiplier": 3.0,
+    "roundGrowthRates": [1.1, 1.05, 1.05, 1.05, 1.05, 1.05],
+    "stageMultiplier": 1.5,
+    "tierMultiplier": 3.0,
     "difficultyMultiplier": 2.0,
-    "typeMultipliers": { "normal": 1, "elite": 3, "midBoss": 10, "boss": 20 }
+    "typeMultipliers": {
+      "normal": 1,
+      "elite": 3,
+      "midBoss": 10,
+      "boss": 20
+    }
   },
   "attack": {
     "baseValue": 10,
-    "roundGrowthRate": 1.1,
-    "subChapterMultiplier": 1.2,
-    "stageMultiplier": 2.0,
+    "roundGrowthRates": [1.1, 1.05, 1.05, 1.05, 1.05, 1.05],
+    "stageMultiplier": 1.2,
+    "tierMultiplier": 2.0,
     "difficultyMultiplier": 2.0,
-    "typeMultipliers": { "normal": 1, "elite": 2, "midBoss": 3, "boss": 5 }
+    "typeMultipliers": {
+      "normal": 1,
+      "elite": 2,
+      "midBoss": 3,
+      "boss": 5
+    }
   },
   "gold": {
     "baseValue": 10,
-    "roundGrowthRate": 1.1,
-    "subChapterMultiplier": 1.3,
-    "stageMultiplier": 2.0,
+    "roundGrowthRates": [1.1, 1.05, 1.05, 1.05, 1.05, 1.05],
+    "stageMultiplier": 1.3,
+    "tierMultiplier": 2.0,
     "difficultyMultiplier": 2.0,
-    "typeMultipliers": { "normal": 1, "elite": 5, "midBoss": 10, "boss": 20 }
+    "typeMultipliers": {
+      "normal": 1,
+      "elite": 5,
+      "midBoss": 10,
+      "boss": 20
+    }
   }
 }
 ```
@@ -206,6 +249,7 @@
 |---|---|---|
 | `baseAttackIntervalSeconds` | double | 사서의 기본 공격 간격. 실제 간격 = 이 값 ÷ `AttackSpeed` |
 | `projectileSpeed` | double | 투사체 속도 (월드 단위/초) |
+| `enemySpawnDistance` | double | 사서와 몬스터 등장 위치 사이의 거리 (월드 단위) |
 | `normalEnemyCount` | int | 라운드당 잡몹 수 |
 | `spawnIntervalSeconds` | double | 잡몹 등장 간격 |
 | `finalEnemySpawnDelaySeconds` | double | 라운드 시작 후 마지막 적이 등장하는 시점 |
@@ -218,6 +262,7 @@
   "schemaVersion": 1,
   "baseAttackIntervalSeconds": 1.0,
   "projectileSpeed": 10.0,
+  "enemySpawnDistance": 5.0,
   "normalEnemyCount": 10,
   "spawnIntervalSeconds": 0.5,
   "finalEnemySpawnDelaySeconds": 1.0,
@@ -242,6 +287,35 @@
 - 올림 결과가 1,000이 되면 다음 단위로 넘깁니다. 비용 `999,999`는 `1000.00A`가 아니라 `1.00B`입니다.
 - `1.15 × 100 = 114.999…` 같은 오차를 막기 위해 버림은 `floor(v + 1e-9)`, 올림은 `ceil(v - 1e-9)`로 계산합니다.
 
+### 4.7 `worlds.json`
+
+| 키 | 타입 | 설명 |
+|---|---|---|
+| `worlds` | array | 순서가 월드 번호 |
+| `worlds[].id` | string | 월드 ID |
+| `worlds[].displayName` | string | 화면 표시 이름 |
+| `worlds[].maps` | array | 정확히 10개. 순서가 스테이지 번호(X)이며, 항목은 `id`(string)와 `displayName`(string) |
+
+- 배경 리소스는 맵 `id`로 찾습니다.
+- 준비된 월드를 모두 깨면 마지막 월드의 맵을 계속 사용하고, 몬스터는 계속 강해집니다.
+
+```json
+{
+  "schemaVersion": 1,
+  "worlds": [
+    {
+      "id": "LibraryGrounds",
+      "displayName": "서고 일대",
+      "maps": [
+        { "id": "LibraryHallway", "displayName": "서고 복도" }
+      ]
+    }
+  ]
+}
+```
+
+(예시는 맵 1개만 표시했습니다.)
+
 ## 5. 강화 비용 계산
 
 - `n`레벨 비용 = `baseCost × r^L × (r^n - 1) / (r - 1)`
@@ -255,7 +329,7 @@
 | 키 | 타입 | 설명 |
 |---|---|---|
 | `saveVersion` | int | 세이브 형식 버전 |
-| `challengeStageIndex` | int | 도전 중인 라운드 `S` |
+| `challengeRoundIndex` | int | 도전 중인 누적 라운드 번호 `S` |
 | `isFarming` | bool | 패배 후 직전 라운드를 반복 중인지 여부 |
 | `gold` | BigNumber | 보유 엽전 |
 | `statLevels` | array | `id`(string), `level`(int) |
@@ -265,7 +339,7 @@
 | `chargeElapsedSeconds` | double | 다음 스택까지 지난 시간 |
 | `lastSavedUnixSeconds` | long | 마지막 저장 시각 (UTC) |
 
-- 반복 중인 라운드는 `max(1, challengeStageIndex - 1)`로 구하며 따로 저장하지 않습니다.
+- 반복 중인 라운드는 `max(1, challengeRoundIndex - 1)`로 구하며 따로 저장하지 않습니다.
 - 형식을 바꾸면 `saveVersion`을 올리고 이전 버전 변환을 함께 작성합니다.
 
 ## 7. 이벤트 페이로드
@@ -279,11 +353,11 @@
 | `TalismanMerged` | `int fromSlot, int toSlot, int newLevel` |
 | `TalismansRaised` | `int minimumLevel` |
 | `HighestTalismanLevelChanged` | `int level` |
-| `RoundStarted` | `int stageIndex, bool isFarming` |
+| `RoundStarted` | `int roundIndex, bool isFarming` |
 | `EnemyDied` | `EnemyType type, BigNumber gold` |
-| `RoundCleared` | `int stageIndex` |
+| `RoundCleared` | `int roundIndex` |
 | `PlayerHpChanged` | `BigNumber current, BigNumber max` |
-| `PlayerDefeated` | `int stageIndex` |
+| `PlayerDefeated` | `int roundIndex` |
 
 - 페이로드는 GC를 만들지 않도록 `readonly struct`로 만듭니다.
 - 충전 진행 시간은 매 프레임 바뀌므로 이벤트로 보내지 않습니다.
@@ -303,8 +377,9 @@
 | 최종 데미지 | 위와 같고 `AttackAmp` 0.5 | 4928.1606 |
 | 몬스터 체력 | 4.4 샘플, S = 5, 중간보스 | 1464.1 |
 | 몬스터 체력 | 4.4 샘플, S = 11, 엘리트 | 1167.184107045 |
-| 몬스터 체력 | 4.4 샘플, S = 501, 잡몹 | 1.5400747522e34 |
-| 라운드 변환 | S = 1, 10, 11, 101 | 쉬움 1스테이지 `1-1`, `1-10`, `2-1`, 쉬움 2스테이지 `1-1` |
-| 라운드 변환 | S = 501, 2501, 3500 | 보통 1스테이지 `1-1`, 고행 1스테이지 `1-1`, 고행 10스테이지 `10-10` |
+| 몬스터 체력 | 4.4 샘플, S = 501, 잡몹 | 1.4700713544e+34 |
+| 라운드 변환 | S = 1, 10, 11, 101 | 쉬움 1단계 `1-1`, `1-10`, `2-1`, 쉬움 2단계 `1-1` |
+| 라운드 변환 | S = 501, 2501, 3500 | 보통 1단계 `1-1`, 고행 1단계 `1-1`, 고행 10단계 `10-10` |
+| 라운드 변환 | S = 3501 | 월드 2 쉬움 1단계 `1-1`, 난이도 순번 6 |
 | 표기 (버림) | 999, 1000, 12598, 1e78, 1e81 | `999`, `1.00A`, `12.59A`, `1.00Z`, `1.00AA` |
 | 표기 (올림) | 12500.2, 999999 | `12.51A`, `1.00B` |
