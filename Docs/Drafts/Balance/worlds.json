@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "worlds": [
+    {
+      "id": "LibraryGrounds",
+      "displayName": "서고 일대",
+      "maps": [
+        {
+          "id": "LibraryHallway",
+          "displayName": "서고 복도"
+        },
+        {
+          "id": "ForbiddenVault",
+          "displayName": "금서 보관실"
+        },
+        {
+          "id": "ScriptoriumRoom",
+          "displayName": "필사실"
+        },
+        {
+          "id": "UndergroundArchive",
+          "displayName": "지하 서고"
+        },
+        {
+          "id": "LibraryCourtyard",
+          "displayName": "서고 안뜰"
+        },
+        {
+          "id": "StoneBridge",
+          "displayName": "돌다리"
+        },
+        {
+          "id": "BambooPath",
+          "displayName": "대나무 숲길"
+        },
+        {
+          "id": "TempleStairs",
+          "displayName": "산사 계단"
+        },
+        {
+          "id": "PaddyRoad",
+          "displayName": "산 아래 논길"
+        },
+        {
+          "id": "VillageEntrance",
+          "displayName": "마을 어귀"
+        }
+      ]
+    }
+  ]
+}

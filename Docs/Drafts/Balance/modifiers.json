@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "modifiers": [
+    {
+      "id": "AttackAmp",
+      "target": "Damage",
+      "condition": "Always",
+      "baseBonus": 0
+    },
+    {
+      "id": "GoldGain",
+      "target": "GoldReward",
+      "condition": "Always",
+      "baseBonus": 0
+    }
+  ]
+}

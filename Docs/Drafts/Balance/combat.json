@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "baseAttackIntervalSeconds": 0.8,
+  "projectileSpeed": 12.0,
+  "enemySpawnDistance": 6.0,
+  "normalEnemyCount": 8,
+  "spawnIntervalSeconds": 0.45,
+  "finalEnemySpawnDelaySeconds": 1.2,
+  "enemyTypes": {
+    "normal": {
+      "moveSpeed": 2.2,
+      "attackIntervalSeconds": 1.1
+    },
+    "elite": {
+      "moveSpeed": 1.6,
+      "attackIntervalSeconds": 1.2
+    },
+    "midBoss": {
+      "moveSpeed": 1.3,
+      "attackIntervalSeconds": 1.6
+    },
+    "boss": {
+      "moveSpeed": 1.0,
+      "attackIntervalSeconds": 2.0
+    }
+  }
+}

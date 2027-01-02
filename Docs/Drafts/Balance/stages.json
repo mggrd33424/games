@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "difficulties": [
+    {
+      "id": "Easy",
+      "tierCount": 5
+    },
+    {
+      "id": "Normal",
+      "tierCount": 5
+    },
+    {
+      "id": "Hard",
+      "tierCount": 5
+    },
+    {
+      "id": "VeryHard",
+      "tierCount": 5
+    },
+    {
+      "id": "Hell",
+      "tierCount": 10
+    },
+    {
+      "id": "Ascetic",
+      "tierCount": 10
+    }
+  ],
+  "hp": {
+    "baseValue": 40.0,
+    "roundGrowthRates": [1.0554, 1.0562, 1.0545, 1.0537, 1.0501, 1.0509],
+    "stageMultiplier": 1.44,
+    "tierMultiplier": 1.04,
+    "difficultyMultiplier": 1.1,
+    "typeMultipliers": {
+      "normal": 1.0,
+      "elite": 2.5,
+      "midBoss": 7.5,
+      "boss": 15.0
+    }
+  },
+  "attack": {
+    "baseValue": 2.0,
+    "roundGrowthRates": [1.0468, 1.0473, 1.0461, 1.0455, 1.0428, 1.0434],
+    "stageMultiplier": 1.24,
+    "tierMultiplier": 1.08,
+    "difficultyMultiplier": 1.15,
+    "typeMultipliers": {
+      "normal": 1.0,
+      "elite": 1.8,
+      "midBoss": 2.6,
+      "boss": 3.5
+    }
+  },
+  "gold": {
+    "baseValue": 5.0,
+    "roundGrowthRates": [1.058, 1.058, 1.058, 1.058, 1.058, 1.058],
+    "stageMultiplier": 1.35,
+    "tierMultiplier": 2.5,
+    "difficultyMultiplier": 3.0,
+    "typeMultipliers": {
+      "normal": 1.0,
+      "elite": 5.0,
+      "midBoss": 10.0,
+      "boss": 20.0
+    }
+  }
+}

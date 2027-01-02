@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "stats": [
+    {
+      "id": "AttackPower",
+      "group": "Core",
+      "maxLevel": 50000,
+      "curve": {
+        "type": "LinearMilestone",
+        "baseValue": 28,
+        "increment": 0.3,
+        "milestoneInterval": 10,
+        "milestoneMultiplier": 1.049
+      },
+      "baseCost": 25,
+      "costGrowthRate": 1.00728
+    },
+    {
+      "id": "MaxHp",
+      "group": "Core",
+      "maxLevel": 50000,
+      "curve": {
+        "type": "LinearMilestone",
+        "baseValue": 200,
+        "increment": 2.0,
+        "milestoneInterval": 10,
+        "milestoneMultiplier": 1.049
+      },
+      "baseCost": 22,
+      "costGrowthRate": 1.00728
+    },
+    {
+      "id": "AttackSpeed",
+      "group": "Quick",
+      "maxLevel": 200,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 1.0,
+        "increment": 0.005
+      },
+      "baseCost": 30,
+      "costGrowthRate": 2.13
+    },
+    {
+      "id": "CritChance",
+      "group": "Quick",
+      "maxLevel": 150,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 0.05,
+        "increment": 0.002
+      },
+      "baseCost": 35,
+      "costGrowthRate": 3.25
+    },
+    {
+      "id": "CritDamage",
+      "group": "Quick",
+      "maxLevel": 200,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 1.5,
+        "increment": 0.01
+      },
+      "baseCost": 30,
+      "costGrowthRate": 2.54
+    },
+    {
+      "id": "HpRegenRate",
+      "group": "Quick",
+      "maxLevel": 100,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 0.01,
+        "increment": 0.0004
+      },
+      "baseCost": 40,
+      "costGrowthRate": 3.75
+    },
+    {
+      "id": "DoubleShotChance",
+      "group": "Quick",
+      "maxLevel": 30,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 0.0,
+        "increment": 0.01
+      },
+      "baseCost": 200,
+      "costGrowthRate": 660.0
+    },
+    {
+      "id": "TripleShotChance",
+      "group": "Quick",
+      "maxLevel": 15,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 0.0,
+        "increment": 0.01
+      },
+      "baseCost": 500,
+      "costGrowthRate": 1100000.0
+    },
+    {
+      "id": "ChargeStackCap",
+      "group": "Talisman",
+      "maxLevel": 30,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 10,
+        "increment": 1
+      },
+      "baseCost": 120,
+      "costGrowthRate": 108.0
+    },
+    {
+      "id": "ChargeTimeSeconds",
+      "group": "Talisman",
+      "maxLevel": 30,
+      "curve": {
+        "type": "Linear",
+        "baseValue": 4.0,
+        "increment": -0.1
+      },
+      "baseCost": 140,
+      "costGrowthRate": 148.0
+    }
+  ]
+}

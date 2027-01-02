@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "powerCurve": {
+    "type": "Exponential",
+    "baseValue": 1.0,
+    "growthRate": 1.08
+  },
+  "visualCycleLength": 24,
+  "boardColumns": 7,
+  "boardRows": 6,
+  "initialSlotCount": 7
+}
